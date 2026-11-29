@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '3';
+  const VERSION = '4';
 
   function fail(text) {
     root.textContent = '';
@@ -79,11 +79,19 @@
       fail('화면에 문제가 생겼습니다. 새로 고침해 주세요.');
       return;
     }
-    if (out.html !== shown) {
+    // 찾기 칸에 글을 치거나 날짜를 고르는 동안에는, 뒤에서 일어난 일(30초마다의 확인, 자료 도착)로는 화면을 다시 그리지 않는다.
+    // 다시 그리면 치던 칸이 사라져 자판이 닫히기 때문이다. 바뀐 내용은 칸에서 손을 떼면 바로 나온다.
+    // 잠금 화면으로 넘어가는 것은 Rust가 soft로 표시하지 않으므로 언제나 바로 그린다.
+    if (out.html !== shown && !(out.soft && typing())) {
       shown = out.html;
       root.innerHTML = out.html;
     }
     for (const f of out.fx) run(f);
+  }
+
+  function typing() {
+    const el = document.activeElement;
+    return !!el && el.tagName === 'INPUT' && root.contains(el);
   }
 
   function run(f) {
@@ -175,6 +183,32 @@
       ev.v = String(el.value || '').slice(0, 40);
       send(ev);
     }
+  });
+
+  // 글을 넣는 칸(찾기)은 묶음(form)에 data-sub로 사건을 적어 둔다. "찾기"를 누르거나 자판의 검색을 누르면 넣은 글을 붙여 넘긴다.
+  // (글자를 칠 때마다 넘기지 않는다 — 화면을 다시 그리면 치던 칸이 사라지기 때문이다)
+  root.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target instanceof Element ? e.target.closest('form[data-sub]') : null;
+    if (!form) return;
+    let ev;
+    try {
+      ev = JSON.parse(form.getAttribute('data-sub'));
+    } catch (err) {
+      return;
+    }
+    const input = form.querySelector('input');
+    if (ev && typeof ev === 'object') {
+      ev.v = String((input && input.value) || '').slice(0, 60);
+      if (input) input.blur();
+      send(ev);
+    }
+  });
+
+  // 칸에서 손을 떼면, 미뤄 둔 화면이 있을 때 바로 그린다.
+  // 조금 기다렸다가 한다: "찾기" 단추를 누르려고 칸을 떠난 것이라면 그 누름이 먼저 처리되어야 한다.
+  root.addEventListener('focusout', (e) => {
+    if (e.target instanceof Element && e.target.tagName === 'INPUT') setTimeout(() => send({ t: 'tick' }), 300);
   });
 
   // 컴퓨터에서는 자판 숫자로도 비밀번호를 누를 수 있다
