@@ -1,8 +1,8 @@
 {
- "versionCode": 4,
- "versionName": "1.3",
- "apk": "smsreader-1.3.apk",
- "sha256": "059d56f7abcda3d9b81ac6c19d576c932030b66133c416c2143447eca567f1af",
- "size": 4386153,
- "notes": "알림 형식 확인 화면에 '도착 지연' 표시\n(문자가 보낸 시각보다 얼마나 늦게 폰에 왔는지 보여 줍니다)"
+ "versionCode": 5,
+ "versionName": "1.4",
+ "apk": "smsreader-1.4.apk",
+ "sha256": "8e06abc72bfdd0a45814e8e6ff9171ec0b9aaca8d89a31a9c31ac6daaf6716f4",
+ "size": 4629433,
+ "notes": "관리자 화면에 올리기 (설정 > 관리자 화면, 기본 꺼짐)\n다른 폰이나 컴퓨터의 웹 화면에서 정산과 가게 폰 상태를 봅니다\n켜지 않으면 전과 똑같이 동작합니다"
 }
