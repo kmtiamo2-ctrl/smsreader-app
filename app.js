@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '2';
+  const VERSION = '3';
 
   function fail(text) {
     root.textContent = '';
@@ -110,6 +110,23 @@
       case 'top':
         window.scrollTo(0, 0);
         break;
+      case 'download': {
+        // Rust가 만든 글을 파일로 내려 준다 (이 브라우저 안에서만 만들어지고, 어디에도 올라가지 않는다)
+        try {
+          const url = URL.createObjectURL(new Blob([f.text], { type: f.mime || 'text/plain' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = f.name || 'download.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        } catch (e) { /* 내려받기를 막아 둔 브라우저에서는 아무 일도 일어나지 않는다 */ }
+        break;
+      }
+      case 'print':
+        try { window.print(); } catch (e) { /* 인쇄를 못 하는 브라우저 */ }
+        break;
     }
   }
 
@@ -142,6 +159,22 @@
       return;
     }
     if (ev && typeof ev === 'object') send(ev);
+  });
+
+  // 고르는 칸(날짜 등)에는 Rust가 data-ch에 사건을 적어 둔다. 고른 값을 붙여 넘긴다.
+  root.addEventListener('change', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('[data-ch]') : null;
+    if (!el) return;
+    let ev;
+    try {
+      ev = JSON.parse(el.getAttribute('data-ch'));
+    } catch (err) {
+      return;
+    }
+    if (ev && typeof ev === 'object') {
+      ev.v = String(el.value || '').slice(0, 40);
+      send(ev);
+    }
   });
 
   // 컴퓨터에서는 자판 숫자로도 비밀번호를 누를 수 있다
