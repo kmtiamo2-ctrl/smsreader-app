@@ -1,0 +1,16 @@
+{
+  "name": "입금 읽어주기 관리자",
+  "short_name": "가게 정산",
+  "description": "가게 폰이 올린 정산과 가게 폰 상태를 봅니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f3",
+  "theme_color": "#f6f8f3",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

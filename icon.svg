@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 장부 종이 위에 도장 테두리, 원(₩) 표시, 합계 밑의 두 줄 -->
+  <rect width="512" height="512" fill="#f6f8f3"/>
+  <rect x="86" y="86" width="340" height="340" rx="44" fill="none" stroke="#1b6944" stroke-width="16"/>
+  <rect x="110" y="110" width="292" height="292" rx="26" fill="none" stroke="#1b6944" stroke-width="5"/>
+  <g fill="none" stroke="#17233b" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M166 170 L206 312 L256 196 L306 312 L346 170"/>
+    <path d="M150 226 H362"/>
+    <path d="M150 262 H362"/>
+  </g>
+  <g stroke="#17233b" stroke-width="10">
+    <path d="M150 350 H362"/>
+    <path d="M150 370 H362"/>
+  </g>
+</svg>

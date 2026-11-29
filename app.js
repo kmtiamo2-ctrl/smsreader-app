@@ -1,0 +1,194 @@
+// 입금 읽어주기 관리자 화면 — 브라우저 쪽 심부름꾼.
+//
+// 계산·화면 구성·비밀번호 확인은 전부 Rust(core.wasm)가 한다. 여기서는 브라우저만 할 수 있는 일만 한다:
+//   1) 누른 것·자료 도착·타이머를 Rust에 "사건"으로 넘긴다
+//   2) Rust가 돌려준 화면(HTML)을 그대로 보여 준다
+//   3) Rust가 시킨 일(자료 받기, 이 브라우저에 저장, 타이머, 주소창 정리)을 한다
+// 판단은 여기서 하지 않는다. 어디서 무엇을 받을지도 Rust가 정한 주소 그대로 쓴다.
+(() => {
+  'use strict';
+
+  const root = document.getElementById('app');
+  const VERSION = '1';
+
+  function fail(text) {
+    root.textContent = '';
+    const p = document.createElement('p');
+    p.className = 'boot';
+    p.textContent = text;
+    root.appendChild(p);
+  }
+
+  // 다른 사이트가 이 화면을 자기 화면 안에 끼워 넣었으면 열지 않는다 (가짜 화면으로 누르게 만드는 속임수 방지)
+  if (window.top !== window.self) {
+    fail('이 화면은 다른 사이트 안에서는 열리지 않습니다.');
+    return;
+  }
+
+  // 이 브라우저에만 남기는 값들 (가게 주소, 비밀번호 지문 등)
+  const store = {
+    get(k) {
+      try {
+        return localStorage.getItem('sr.' + k) || '';
+      } catch (e) {
+        return '';
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem('sr.' + k, String(v));
+      } catch (e) { /* 저장이 막힌 브라우저(사생활 보호 창 등)에서는 그냥 넘어간다 */ }
+    },
+    drop(k) {
+      try {
+        localStorage.removeItem('sr.' + k);
+      } catch (e) { /* 위와 같음 */ }
+    },
+  };
+
+  let wasm = null;
+  let timer = 0;
+  let shown = null;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  // Rust에 JSON 하나를 넘기고 JSON 하나를 받는다
+  function call(ev) {
+    const input = enc.encode(JSON.stringify(ev));
+    const p = wasm.sr_alloc(input.length);
+    if (!p) throw new Error('memory');
+    new Uint8Array(wasm.memory.buffer, p, input.length).set(input);
+    const r = wasm.sr_call(p, input.length);
+    wasm.sr_free(p, input.length);
+    if (!r) throw new Error('memory');
+    const n = new DataView(wasm.memory.buffer).getUint32(r, true);
+    const text = dec.decode(new Uint8Array(wasm.memory.buffer, r + 4, n));
+    wasm.sr_free(r, n + 4);
+    return JSON.parse(text);
+  }
+
+  function send(ev) {
+    if (!wasm) return;
+    ev.now_ms = Date.now();
+    let out;
+    try {
+      out = call(ev);
+    } catch (e) {
+      wasm = null;
+      clearTimeout(timer);
+      fail('화면에 문제가 생겼습니다. 새로 고침해 주세요.');
+      return;
+    }
+    if (out.html !== shown) {
+      shown = out.html;
+      root.innerHTML = out.html;
+    }
+    for (const f of out.fx) run(f);
+  }
+
+  function run(f) {
+    switch (f.fx) {
+      case 'fetch':
+        get(f.key, f.url);
+        break;
+      case 'save':
+        store.set(f.k, f.v);
+        break;
+      case 'drop':
+        store.drop(f.k);
+        break;
+      case 'timer':
+        clearTimeout(timer);
+        timer = f.ms > 0 ? setTimeout(() => send({ t: 'tick' }), f.ms) : 0;
+        break;
+      case 'hash':
+        // 주소창에 남은 비밀 주소를 지운다 (방문 기록·화면 캡처에 남지 않게)
+        try {
+          history.replaceState(null, '', location.pathname + location.search);
+        } catch (e) { /* 못 지워도 동작에는 지장 없다 */ }
+        break;
+      case 'top':
+        window.scrollTo(0, 0);
+        break;
+    }
+  }
+
+  // 자료 받기. 성공하든 실패하든 반드시 결과를 Rust에 알린다 (실패는 status 0)
+  async function get(key, url) {
+    let status = 0;
+    let body = '';
+    const ctl = new AbortController();
+    const giveUp = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal });
+      status = r.status;
+      body = await r.text();
+    } catch (e) {
+      status = 0;
+      body = '';
+    }
+    clearTimeout(giveUp);
+    send({ t: 'fetched', key, status, body });
+  }
+
+  // 누를 수 있는 곳에는 Rust가 data-ev에 사건을 적어 둔다. 그대로 넘긴다.
+  root.addEventListener('click', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('[data-ev]') : null;
+    if (!el || el.disabled) return;
+    let ev;
+    try {
+      ev = JSON.parse(el.getAttribute('data-ev'));
+    } catch (err) {
+      return;
+    }
+    if (ev && typeof ev === 'object') send(ev);
+  });
+
+  // 컴퓨터에서는 자판 숫자로도 비밀번호를 누를 수 있다
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !root.querySelector('.pinpage')) return;
+    if (/^[0-9]$/.test(e.key)) send({ t: 'digit', d: e.key });
+    else if (e.key === 'Backspace') send({ t: 'back' });
+  });
+
+  document.addEventListener('visibilitychange', () => send({ t: 'visible', v: !document.hidden }));
+
+  // 화면을 열어 둔 채로 QR을 다시 찍으면 주소(# 뒤)만 바뀐다. 처음부터 다시 연다.
+  window.addEventListener('hashchange', () => {
+    if (location.hash.indexOf('s=') >= 0) location.reload();
+  });
+
+  function randomText() {
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function boot() {
+    try {
+      const r = await fetch('core.wasm?v=' + VERSION, { credentials: 'omit' });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const mod = await WebAssembly.instantiate(await r.arrayBuffer(), {});
+      wasm = mod.instance.exports;
+    } catch (e) {
+      fail('화면을 열지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.');
+      return;
+    }
+    send({
+      t: 'init',
+      tz_min: -new Date().getTimezoneOffset(),
+      hash: location.hash,
+      visible: !document.hidden,
+      salt: randomText(),
+      stored: {
+        shop: store.get('shop'),
+        pin_hash: store.get('pin_hash'),
+        pin_salt: store.get('pin_salt'),
+        fails: store.get('fails'),
+        lock_until: store.get('lock_until'),
+      },
+    });
+  }
+
+  boot();
+})();

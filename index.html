@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  이 화면이 할 수 있는 일을 브라우저 차원에서 묶어 둔다.
+  - 스크립트·글꼴·그림은 이 사이트에 같이 올린 파일만 쓴다(바깥 것을 끌어오지 않는다).
+  - 통신은 가게 폰이 자료를 올려 두는 데이터베이스 한 곳으로만 한다.
+  - 화면 안에 끼워 넣은 스크립트(이름·메모에 숨긴 코드 포함)는 실행되지 않는다.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://smsreader-ba295-default-rtdb.asia-southeast1.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a2b" media="(prefers-color-scheme: dark)">
+<title>입금 읽어주기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app"><p class="boot">여는 중입니다.</p></div>
+<noscript><p class="boot">이 화면은 자바스크립트가 켜져 있어야 열립니다.</p></noscript>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>

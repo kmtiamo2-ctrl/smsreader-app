@@ -1,0 +1,357 @@
+/* 입금 읽어주기 관리자 화면.
+   생김새의 바탕: 가게 장부(금전출납부). 초록 줄이 그어진 종이, 남색 잉크, 금액 칸 앞의 겹줄, 합계 밑의 두 줄, 도장.
+   숫자는 시장 가격표처럼 굵고 좁은 글씨로 크게 쓴다(큰 금액도 폰 한 줄에 들어간다). */
+
+@font-face {
+  font-family: "Pricetag";
+  src: url("num-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0020, U+0025, U+002B-002E, U+0030-003A, U+2212;
+}
+@font-face {
+  font-family: "Pricetag";
+  src: url("num-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0020, U+0025, U+002B-002E, U+0030-003A, U+2212;
+}
+
+:root {
+  --paper: #f6f8f3;
+  --ink: #17233b;
+  --pencil: #5d6978;
+  --rule: #c3dbc9;
+  --rule-strong: #74a888;
+  --green: #1b6944;
+  --red: #c12f29;
+  --amber: #8a5d00;
+  --mark: #fff1a3;
+  --wash: #eaf1e9;
+  --text: "SamsungOneKorean", "One UI Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --num: "Pricetag", var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101a2b;
+    --ink: #e8ede4;
+    --pencil: #9ba7b6;
+    --rule: #25423a;
+    --rule-strong: #3f7a5c;
+    --green: #74d3a4;
+    --red: #ff8078;
+    --amber: #e6b84a;
+    --mark: #4a4410;
+    --wash: #172437;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:disabled { cursor: default; opacity: .35; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+
+h1, h2, h3, p, ol, ul, table { margin: 0; padding: 0; }
+
+.boot { padding: 30vh 24px 0; text-align: center; color: var(--pencil); }
+
+.sheet {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 14px 18px calc(92px + env(safe-area-inset-bottom));
+}
+
+/* ----- 맨 위: 이름과 가게 폰 도장 ----- */
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+}
+.top h1, .pinpage h1, .setup h1 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--pencil);
+  padding-top: 6px;
+}
+
+.seal {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 7px;
+  align-items: baseline;
+  padding: 5px 10px 4px;
+  border: 2px solid currentColor;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px currentColor;
+  transform: rotate(-2.5deg);
+  color: var(--pencil);
+  text-align: left;
+  line-height: 1.25;
+}
+.seal .s1 { font-size: 12px; font-weight: 600; grid-column: 1 / -1; }
+.seal .s2 { font-size: 19px; font-weight: 800; }
+.seal .s3 { font-size: 12px; font-weight: 600; }
+.seal.s-ok { color: var(--green); }
+.seal.s-late { color: var(--amber); }
+.seal.s-down, .seal.s-warn { color: var(--red); }
+
+/* ----- 알림 줄 ----- */
+.banner {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--red);
+  background: var(--wash);
+  font-size: 15px;
+}
+.banner.good { border-left-color: var(--green); }
+.banner button { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; padding: 6px 2px; }
+
+/* ----- 날짜와 합계 ----- */
+main { padding-top: 6px; }
+.date, .pager h2 { font-size: 20px; font-weight: 700; }
+.date { margin-top: 4px; }
+
+.total { margin: 10px 0 2px; }
+.total .cap { display: block; font-size: 14px; color: var(--pencil); }
+.total .fig {
+  display: inline-block;
+  padding-right: 4px;
+  border-bottom: 5px double var(--ink); /* 장부에서 합계 밑에 긋는 두 줄 */
+  line-height: 1;
+}
+.total .n {
+  font-family: var(--num);
+  font-weight: 700;
+  font-size: clamp(60px, 21vw, 104px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .005em;
+}
+/* 금액이 길면 한 줄에 들어가게 줄인다 (자릿수는 Rust가 세어 알려 준다) */
+.total .n.f2 { font-size: clamp(54px, 19vw, 94px); }
+.total .n.f3 { font-size: clamp(46px, 16vw, 80px); }
+.total .n.f4 { font-size: clamp(38px, 13vw, 64px); }
+.total .won { font-size: 22px; font-weight: 700; margin-left: 4px; }
+
+.cmp { margin-top: 10px; font-size: 15px; color: var(--pencil); }
+.cmp + .cmp { margin-top: 2px; }
+.wait, .empty { margin: 18px 0; color: var(--pencil); }
+.lead { margin: 12px 0 14px; }
+.fine { margin-top: 18px; font-size: 14px; color: var(--pencil); }
+
+h3 {
+  margin: 28px 0 0;
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pencil);
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+/* ----- 장부 줄 ----- */
+.ledger { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 14px; }
+h3 + .ledger, h3 + .pick { margin-top: 0; }
+.ledger th, .ledger td {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 500;
+}
+.ledger .num, .pick .num {
+  width: 7.4rem; /* 표마다 겹줄이 같은 자리에 서게 한다. 숫자가 더 길면 칸이 늘어난다 */
+  white-space: nowrap;
+  text-align: right;
+  padding-left: 14px;
+  border-left: 3px double var(--rule-strong); /* 금액 칸 앞의 겹줄 */
+  font-family: var(--num);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+  vertical-align: middle;
+}
+.parts { border-top: 2px solid var(--rule-strong); }
+.cnt { margin-left: 8px; font-size: 14px; color: var(--pencil); font-weight: 500; }
+.sub { display: block; font-size: 13px; color: var(--pencil); font-weight: 400; }
+td .sub { display: inline; margin-left: 6px; }
+.aside th, .aside .num { color: var(--pencil); }
+.aside.out .num { color: var(--red); }
+
+.lines .time {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: 12px;
+  font-family: var(--num);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.lines .who { font-weight: 600; margin-right: 8px; }
+.lines .tag { font-size: 13px; color: var(--pencil); margin-right: 8px; white-space: nowrap; }
+.lines .memo { display: block; font-size: 14px; color: var(--pencil); }
+.lines .k-on .who { color: var(--green); }
+.lines .k-out .num, .lines .k-out .who { color: var(--red); }
+.lines .ex .who, .lines .ex .num { color: var(--pencil); }
+.lines .ex .num { text-decoration: line-through; text-decoration-thickness: 2px; }
+.lines .fresh td { animation: mark 5s ease-out 1; }
+@keyframes mark {
+  0%, 35% { background: var(--mark); }
+  100% { background: transparent; }
+}
+
+.facts th { width: 38%; color: var(--pencil); font-weight: 500; padding-right: 10px; }
+.facts td { font-weight: 600; }
+.facts .bad td { color: var(--red); }
+.lead.l-down, .lead.l-warn { color: var(--red); font-weight: 600; }
+.lead.l-late { color: var(--amber); font-weight: 600; }
+
+/* ----- 누르는 목록 (날짜·달·해) ----- */
+.pick { list-style: none; }
+.pick button {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.pick button:active { background: var(--wash); }
+.pick .lab { font-weight: 600; }
+.pick .wd { margin-left: 8px; font-size: 14px; color: var(--pencil); font-weight: 500; }
+.pick .cnt { padding-right: 14px; }
+.pick .num { width: auto; min-width: 7.4rem; padding: 10px 0 10px 14px; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; }
+
+.pager { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; }
+.pager button {
+  width: 52px;
+  height: 48px;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 400;
+}
+.back {
+  min-height: 44px;
+  padding: 0 0 2px;
+  font-size: 15px;
+  color: var(--pencil);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ----- 단추 묶음 ----- */
+.acts { display: grid; gap: 10px; margin-top: 14px; }
+.acts > button, .ask > button {
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 600;
+  text-align: center;
+}
+.acts button:active { background: var(--wash); }
+.acts .danger, .ask .danger { border-color: var(--red); color: var(--red); }
+.ask { display: grid; gap: 10px; padding: 12px; border: 1.5px solid var(--red); border-radius: 8px; }
+.ask p { font-size: 15px; }
+
+/* ----- 아래 탭 ----- */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 34rem;
+  margin: 0 auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 2px solid var(--rule-strong);
+}
+.tabs button {
+  min-height: 60px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pencil);
+  border-top: 4px solid transparent;
+  margin-top: -2px;
+}
+.tabs button.on { color: var(--ink); font-weight: 800; border-top-color: var(--ink); }
+
+/* ----- 비밀번호 ----- */
+.pinpage { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100dvh; padding-top: 9vh; padding-bottom: calc(5vh + env(safe-area-inset-bottom)); text-align: center; }
+.pinpage .ask { display: block; margin-top: 22px; padding: 0; border: 0; font-size: 20px; font-weight: 700; }
+.boxes { display: flex; margin-top: 22px; }
+.box {
+  width: 56px;
+  height: 64px;
+  border: 2px solid var(--ink);
+  margin-left: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.box:first-child { margin-left: 0; }
+.box.on::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.msg { min-height: 3em; margin-top: 14px; max-width: 19em; font-size: 15px; color: var(--pencil); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 320px); margin-top: auto; } /* 엄지가 닿는 아래쪽에 둔다 */
+.pad button {
+  height: 70px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 10px;
+  font-family: var(--num);
+  font-weight: 700;
+  font-size: 38px;
+  line-height: 1;
+}
+.pad button:active { background: var(--wash); }
+.pad .del { font-family: var(--text); font-size: 17px; font-weight: 600; }
+.plain { margin-top: 22px; min-height: 44px; color: var(--pencil); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ----- 처음 연결 ----- */
+.setup { padding-top: 9vh; }
+.setup .lead { margin-top: 22px; font-size: 22px; font-weight: 700; line-height: 1.35; }
+.setup p { margin-top: 12px; }
+.steps { margin: 18px 0 0 1.3em; }
+.steps li { padding: 10px 0 10px 4px; border-bottom: 1px solid var(--rule); }
+.steps li::marker { font-family: var(--num); font-weight: 700; font-size: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lines .fresh td { animation: none; background: var(--mark); }
+}
+
+@media (min-width: 560px) {
+  .sheet { padding-left: 28px; padding-right: 28px; }
+}
