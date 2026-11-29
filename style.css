@@ -479,6 +479,11 @@ h3.grp .cnt { font-weight: 500; white-space: nowrap; }
 .hbar { display: block; height: 8px; overflow: hidden; }
 .hbar line { stroke: var(--green); stroke-width: 8px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
+/* ----- 복구 파일 받는 법 (경고가 아니라 안내라서 빨간 테두리를 쓰지 않는다) ----- */
+.ask.calm { border-color: var(--rule-strong); margin-top: 10px; }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: 15px; }
+.ask > button:disabled { opacity: .55; }
+
 @media print {
   :root { --paper: #fff; --ink: #000; --pencil: #333; --rule: #999; --rule-strong: #555; --green: #000; --red: #000; --amber: #000; }
   body { background: #fff; }
