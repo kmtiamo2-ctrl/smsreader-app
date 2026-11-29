@@ -355,3 +355,15 @@ td .sub { display: inline; margin-left: 6px; }
 @media (min-width: 560px) {
   .sheet { padding-left: 28px; padding-right: 28px; }
 }
+
+/* ---- 1.5용: 새 버전 안내, 늦게 온 문자, 배터리 추이 ---- */
+.banner.upd { border-left-color: var(--amber); }
+.lines .tag.late, .cmp.late { color: var(--amber); }
+.batt { display: block; width: 100%; max-width: 520px; height: auto; margin: 6px 0 2px; }
+.batt .grid { stroke: var(--rule); stroke-width: 1; }
+.batt .ax { fill: var(--pencil); font-size: 10px; font-family: inherit; }
+.batt .chg { fill: var(--rule); opacity: 0.55; }
+.batt .lvl { fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.fine.key { margin-top: 2px; }
+.key .sw { display: inline-block; width: 18px; height: 0; margin: 0 6px 3px 0; vertical-align: middle; border-top: 3px solid var(--green); }
+.key .sw.chg { height: 10px; margin-left: 14px; border-top: 0; background: var(--rule); opacity: 0.55; }

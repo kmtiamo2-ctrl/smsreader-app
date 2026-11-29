@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '1';
+  const VERSION = '2';
 
   function fail(text) {
     root.textContent = '';

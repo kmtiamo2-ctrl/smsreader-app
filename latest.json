@@ -1,0 +1,8 @@
+{
+ "versionCode": 5,
+ "versionName": "1.4",
+ "apk": "smsreader-1.4.apk",
+ "sha256": "8e06abc72bfdd0a45814e8e6ff9171ec0b9aaca8d89a31a9c31ac6daaf6716f4",
+ "size": 4629433,
+ "notes": "관리자 화면에 올리기 (설정 > 관리자 화면, 기본 꺼짐)\n다른 폰이나 컴퓨터의 웹 화면에서 정산과 가게 폰 상태를 봅니다\n켜지 않으면 전과 똑같이 동작합니다"
+}
