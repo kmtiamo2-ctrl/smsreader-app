@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '11';
+  const VERSION = '12';
 
   function fail(text) {
     root.textContent = '';
@@ -340,6 +340,7 @@
         lock_until: store.get('lock_until'),
         cut: store.get('cut'),
         remember: store.get('remember'),
+        rule: store.get('rule'),
       },
     });
   }

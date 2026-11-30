@@ -241,6 +241,11 @@ td .sub { display: inline; margin-left: 6px; }
 .ck[aria-checked="true"]::after { content: ""; position: absolute; width: 5px; height: 10px; margin-top: -3px; border: solid var(--paper); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .ck { position: relative; }
 .lines .cut .who, .lines .cut .num, .lines .cut .time { color: var(--pencil); }
+.lines .cut .who { text-decoration: line-through; text-decoration-thickness: 2px; }
+.rulelist { list-style: none; margin: 0 0 12px; padding: 0; }
+.rulelist li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.rulelist li span { overflow-wrap: anywhere; }
+.rulelist button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-strong); border-radius: 22px; }
 @keyframes mark {
   0%, 35% { background: var(--mark); }
   100% { background: transparent; }
@@ -383,7 +388,7 @@ h3.picked button:active { background: var(--wash); }
 .pad .del { font-family: var(--text); font-size: 17px; font-weight: 600; }
 .plain { margin-top: 22px; min-height: 44px; color: var(--pencil); text-decoration: underline; text-underline-offset: 4px; }
 /* 넘겨 보다가 며칠인지 헷갈리지 않게 날짜를 화면 위에 붙여 둔다 */
-.day > h2.date { position: sticky; top: 0; z-index: 4; background: var(--paper); padding-top: 10px; padding-bottom: 10px; box-shadow: 0 1px 0 var(--rule); }
+.day > h2.date, .list > .pager, .list > h2.date { position: sticky; top: 0; z-index: 4; background: var(--paper); padding-top: 10px; padding-bottom: 10px; box-shadow: 0 1px 0 var(--rule); }
 
 /* 이 폰에서는 다음부터 묻지 않기 (번호를 누르기 전에 표시) */
 .keep { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; padding: 0 6px; font-size: 16px; font-weight: 600; color: var(--ink); }
@@ -555,7 +560,7 @@ h3.grp .cnt { font-weight: 500; white-space: nowrap; }
 @media print {
   :root { --paper: #fff; --ink: #000; --pencil: #333; --rule: #999; --rule-strong: #555; --green: #000; --red: #000; --amber: #000; }
   body { background: #fff; }
-  .day > h2.date { position: static; box-shadow: none; }
+  .day > h2.date, .list > .pager, .list > h2.date { position: static; box-shadow: none; }
   .lines td.chk { display: none; }
   .tabs, .seal, .acts, .back, .quick, .tools, .find, .banner, .fine, .pager button, h3.picked button, .veil, .holdbox { display: none !important; }
   .parts th button::after { content: none; }
