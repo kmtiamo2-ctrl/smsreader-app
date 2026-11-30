@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '10';
+  const VERSION = '11';
 
   function fail(text) {
     root.textContent = '';
@@ -227,6 +227,32 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
+
+  // 좌우로 밀기 (사용자 요청): 오늘·날짜 화면에서 전날/다음 날. 어디로 갈지는 Rust가 정한다.
+  // 옆으로 충분히(화면 폭의 6분의 1, 60px 이상) 그리고 위아래보다 두 배 넘게 옆으로 갔을 때만 — 화면을 내리던 손가락은 넘기지 않는다.
+  let swipeFrom = null;
+  root.addEventListener('touchstart', (e) => {
+    swipeFrom = null;
+    if (e.touches.length !== 1) return;
+    const el = e.target instanceof Element ? e.target : null;
+    if (el && el.closest('input, select, textarea, .holdbox, .veil, .pinpage, svg.chart, .tabs')) return;
+    const t = e.touches[0];
+    swipeFrom = { x: t.clientX, y: t.clientY, at: Date.now() };
+  }, { passive: true });
+  root.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) swipeFrom = null;
+  }, { passive: true });
+  root.addEventListener('touchcancel', () => { swipeFrom = null; }, { passive: true });
+  root.addEventListener('touchend', (e) => {
+    const from = swipeFrom;
+    swipeFrom = null;
+    if (!from || holdDone || e.changedTouches.length !== 1 || Date.now() - from.at > 900) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - from.x;
+    const dy = t.clientY - from.y;
+    if (Math.abs(dx) < Math.max(60, window.innerWidth / 6) || Math.abs(dx) < Math.abs(dy) * 2) return;
+    send({ t: 'swipe', v: dx > 0 ? -1 : 1 });
+  }, { passive: true });
 
   // 고르는 칸(날짜 등)에는 Rust가 data-ch에 사건을 적어 둔다. 고른 값을 붙여 넘긴다.
   root.addEventListener('change', (e) => {
