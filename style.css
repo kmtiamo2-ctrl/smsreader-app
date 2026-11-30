@@ -506,6 +506,30 @@ h3.grp .cnt { font-weight: 500; white-space: nowrap; }
 .hbar { display: block; height: 8px; overflow: hidden; }
 .hbar line { stroke: var(--green); stroke-width: 8px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
+/* ----- 건을 꾹 눌러 이 화면의 계산에서 빼기 -----
+   꾹 누르는 줄에서는 글자가 골라지거나 브라우저 메뉴가 뜨지 않게 한다. 물음은 화면 아래에서 올라오고, 바깥을 누르면 닫힌다. */
+.lines tr[data-hold] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.veil { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; background: var(--ink); opacity: .3; cursor: default; }
+.holdbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 5px double var(--ink);
+}
+.holdbox .what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; font-weight: 700; }
+.holdbox .what .time { font-family: var(--num); font-size: 20px; font-weight: 600; color: var(--pencil); }
+.holdbox .what .tag { font-size: 13px; font-weight: 500; color: var(--pencil); }
+.holdbox .what .amt { margin-left: auto; font-family: var(--num); font-size: 26px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.holdbox p + p { margin-top: 10px; font-size: 15px; color: var(--pencil); }
+.holdbox .acts { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.holdbox .acts > button:first-child:not(:only-child) { background: var(--ink); color: var(--paper); }
+
 /* ----- 복구 파일 받는 법 (경고가 아니라 안내라서 빨간 테두리를 쓰지 않는다) ----- */
 .ask.calm { border-color: var(--rule-strong); margin-top: 10px; }
 .steps { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; font-size: 15px; }
@@ -514,7 +538,7 @@ h3.grp .cnt { font-weight: 500; white-space: nowrap; }
 @media print {
   :root { --paper: #fff; --ink: #000; --pencil: #333; --rule: #999; --rule-strong: #555; --green: #000; --red: #000; --amber: #000; }
   body { background: #fff; }
-  .tabs, .seal, .acts, .back, .quick, .tools, .find, .banner, .fine, .pager button, h3.picked button { display: none !important; }
+  .tabs, .seal, .acts, .back, .quick, .tools, .find, .banner, .fine, .pager button, h3.picked button, .veil, .holdbox { display: none !important; }
   .parts th button::after { content: none; }
   .sheet { padding-bottom: 0; }
   .dates input { border: 0; padding: 0; min-height: 0; }

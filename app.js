@@ -9,7 +9,7 @@
   'use strict';
 
   const root = document.getElementById('app');
-  const VERSION = '8';
+  const VERSION = '9';
 
   function fail(text) {
     root.textContent = '';
@@ -169,6 +169,65 @@
     if (ev && typeof ev === 'object') send(ev);
   });
 
+  // 꾹 누르는 곳에는 Rust가 data-hold에 사건을 적어 둔다. 0.55초 누르고 있으면 그대로 넘긴다.
+  // (그 사이에 손가락이 움직이거나 화면이 밀리면 그만둔다 — 화면을 내리려던 것이다)
+  let holdTimer = 0;
+  let holdFrom = null;
+  let holdDone = false; // 이번 누름에서 꾹 누르기가 일어났는지
+  function holdFire(el) {
+    holdDone = true;
+    let ev;
+    try {
+      ev = JSON.parse(el.getAttribute('data-hold'));
+    } catch (err) {
+      return;
+    }
+    if (ev && typeof ev === 'object') send(ev);
+  }
+  function holdCancel() {
+    clearTimeout(holdTimer);
+    holdTimer = 0;
+    holdFrom = null;
+  }
+  function holdEnd() {
+    holdCancel();
+    // 손을 뗀 직후에 따라오는 "누름"까지만 막고 곧 푼다 (아래의 click 처리)
+    if (holdDone) setTimeout(() => { holdDone = false; }, 350);
+  }
+  root.addEventListener('pointerdown', (e) => {
+    holdCancel();
+    holdDone = false;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = e.target instanceof Element ? e.target.closest('[data-hold]') : null;
+    if (!el) return;
+    holdFrom = { x: e.clientX, y: e.clientY };
+    holdTimer = setTimeout(() => {
+      holdTimer = 0;
+      holdFire(el);
+    }, 550);
+  });
+  root.addEventListener('pointermove', (e) => {
+    if (holdTimer && holdFrom && (Math.abs(e.clientX - holdFrom.x) > 10 || Math.abs(e.clientY - holdFrom.y) > 10)) holdCancel();
+  });
+  document.addEventListener('pointerup', holdEnd);
+  document.addEventListener('pointercancel', holdEnd);
+  window.addEventListener('scroll', holdCancel, { passive: true });
+  // 꾹 누르면 브라우저가 띄우는 메뉴(글자 고르기 등)는 그 줄에서는 띄우지 않는다. 컴퓨터에서는 마우스 오른쪽 단추가 꾹 누르기를 대신한다.
+  root.addEventListener('contextmenu', (e) => {
+    const el = e.target instanceof Element ? e.target.closest('[data-hold]') : null;
+    if (!el) return;
+    e.preventDefault();
+    holdCancel();
+    holdFire(el);
+  });
+  // 꾹 누른 손을 뗄 때 브라우저가 "누름"을 한 번 더 보내는 경우가 있다. 그 누름은 버린다 —
+  // 안 그러면 손가락 밑에 방금 뜬 것(물음의 바깥)이 눌려 물음이 뜨자마자 닫힌다.
+  document.addEventListener('click', (e) => {
+    if (!holdDone) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
   // 고르는 칸(날짜 등)에는 Rust가 data-ch에 사건을 적어 둔다. 고른 값을 붙여 넘긴다.
   root.addEventListener('change', (e) => {
     const el = e.target instanceof Element ? e.target.closest('[data-ch]') : null;
@@ -253,6 +312,7 @@
         pin_salt: store.get('pin_salt'),
         fails: store.get('fails'),
         lock_until: store.get('lock_until'),
+        cut: store.get('cut'),
       },
     });
   }
