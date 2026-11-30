@@ -568,3 +568,6 @@ h3.grp .cnt { font-weight: 500; white-space: nowrap; }
   .dates input { border: 0; padding: 0; min-height: 0; }
   tr, .total { break-inside: avoid; }
 }
+/* 기간 화면: 날짜 줄을 누르면 그날 내역으로 */
+tr.go { cursor: pointer; }
+tr.go .arr { color: var(--pencil); font-weight: 400; }
