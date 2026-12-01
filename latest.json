@@ -2,7 +2,7 @@
  "versionCode": 18,
  "versionName": "1.17",
  "apk": "smsreader-1.17.apk",
- "sha256": "a597120caefedef248b6c0e8bd77014533a5e667f25abe01ff77dadad33eab25",
+ "sha256": "b92dee82ef66887996b4a894f7d8e7ea5683d20f1f671fd90e66d79b9813b42a",
  "size": 5241637,
  "notes": "대기 화면 지난 내역의 테두리를 뺐습니다 (네 줄은 그대로, \"결제 QR 보기\" 테두리만 남김)"
 }
