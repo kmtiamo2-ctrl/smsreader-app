@@ -1,8 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "1.17",
- "apk": "smsreader-1.17.apk",
- "sha256": "b92dee82ef66887996b4a894f7d8e7ea5683d20f1f671fd90e66d79b9813b42a",
+ "versionCode": 19,
+ "versionName": "1.18",
+ "apk": "smsreader-1.18.apk",
+ "sha256": "618969a5b8bb97fbc5e3dd8148a37fa9f1a2d779507fccc547ff2fed1429d81e",
  "size": 5241637,
- "notes": "대기 화면 지난 내역의 테두리를 뺐습니다 (네 줄은 그대로, \"결제 QR 보기\" 테두리만 남김)"
+ "notes": "대기 화면 글씨가 덜 눈부시게: 정산·설정 > 화면 > \"대기 화면 글자 밝기\"(밝게·보통·어둡게·아주 어둡게, 기본 어둡게)\n입금이 5분 넘게 없으면 글씨가 더 흐려지고, 새 입금이 오거나 화면을 누르면 잠깐 환해집니다"
 }
