@@ -119,6 +119,8 @@ h1, h2, h3, p, ol, ul, table { margin: 0; padding: 0; }
 .seal .s1 { font-size: 12px; font-weight: 600; grid-column: 1 / -1; }
 .seal .s2 { font-size: 19px; font-weight: 800; }
 .seal .s3 { font-size: 12px; font-weight: 600; }
+.seal .s4 { font-size: 12px; font-weight: 600; grid-column: 1 / -1; }
+.seal .s4.low { color: var(--red); }
 .seal.s-ok { color: var(--green); }
 .seal.s-late { color: var(--amber); }
 .seal.s-down, .seal.s-warn { color: var(--red); }
