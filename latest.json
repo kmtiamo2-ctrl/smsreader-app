@@ -1,8 +1,8 @@
 {
- "versionCode": 16,
- "versionName": "1.15",
- "apk": "smsreader-1.15.apk",
- "sha256": "d2485e5dd4a58f9dd4b48b4693cd84fa6ba04c027560766f06044e1f818db461",
- "size": 5241633,
- "notes": "대기 화면에는 QR 그림 대신 \"결제 QR 보기\" 단추만 나옵니다. 누르면 큰 QR 안내판이 나옵니다 (누르거나 30초 지나면 돌아옴)"
+ "versionCode": 17,
+ "versionName": "1.16",
+ "apk": "smsreader-1.16.apk",
+ "sha256": "a597120caefedef248b6c0e8bd77014533a5e667f25abe01ff77dadad33eab25",
+ "size": 5241637,
+ "notes": "대기 화면의 지난 내역이 네 줄로 늘었습니다. 농협 입금은 초록 테두리, 온누리는 주황 테두리로 구분됩니다\n\"결제 QR 보기\" 글씨를 조금 작게 했습니다"
 }
