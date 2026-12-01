@@ -1,8 +1,8 @@
 {
- "versionCode": 17,
- "versionName": "1.16",
- "apk": "smsreader-1.16.apk",
+ "versionCode": 18,
+ "versionName": "1.17",
+ "apk": "smsreader-1.17.apk",
  "sha256": "a597120caefedef248b6c0e8bd77014533a5e667f25abe01ff77dadad33eab25",
  "size": 5241637,
- "notes": "대기 화면의 지난 내역이 네 줄로 늘었습니다. 농협 입금은 초록 테두리, 온누리는 주황 테두리로 구분됩니다\n\"결제 QR 보기\" 글씨를 조금 작게 했습니다"
+ "notes": "대기 화면 지난 내역의 테두리를 뺐습니다 (네 줄은 그대로, \"결제 QR 보기\" 테두리만 남김)"
 }
